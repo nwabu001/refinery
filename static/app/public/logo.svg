@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Refinery">
+  <defs>
+    <linearGradient id="rf-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#0B0A24"/>
+    </linearGradient>
+    <linearGradient id="rf-gem" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#8AF5DF"/>
+      <stop offset="0.55" stop-color="#7B8CFF"/>
+      <stop offset="1" stop-color="#6D3BFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#rf-tile)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g fill="url(#rf-gem)">
+    <polygon points="23,15 32,15 27.5,25 14,25"/>
+    <polygon points="32,15 41,15 50,25 36.5,25"/>
+    <polygon points="32,15 36.5,25 27.5,25"/>
+    <polygon points="14,25 27.5,25 32,50"/>
+    <polygon points="27.5,25 36.5,25 32,50"/>
+    <polygon points="36.5,25 50,25 32,50"/>
+  </g>
+  <g fill="#FFFFFF">
+    <polygon points="23,15 32,15 27.5,25 14,25" fill-opacity="0.38"/>
+    <polygon points="32,15 36.5,25 27.5,25" fill-opacity="0.18"/>
+    <polygon points="14,25 27.5,25 32,50" fill-opacity="0.12"/>
+  </g>
+  <g fill="#0B0A24">
+    <polygon points="36.5,25 50,25 32,50" fill-opacity="0.28"/>
+    <polygon points="32,15 41,15 50,25 36.5,25" fill-opacity="0.08"/>
+  </g>
+  <path d="M23 15H41L50 25L32 50L14 25Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.1" stroke-linejoin="round"/>
+</svg>

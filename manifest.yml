@@ -1,0 +1,135 @@
+modules:
+  jira:issuePanel:
+    - key: refinery-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Refinery · Readiness
+      icon: resource:main;logo.svg
+      viewportSize: medium
+  jira:projectPage:
+    - key: refinery-dashboard
+      resource: main
+      resolver:
+        function: resolver
+      title: Refinery
+      icon: resource:main;logo.svg
+      layout: blank
+  rovo:agent:
+    - key: refinery-coach
+      name: Refinery Coach
+      description: Backlog refinement coach. Scores tickets against your Definition of Ready, finds what blocks sprint planning and fixes it with you.
+      icon: resource:main;logo.svg
+      prompt: resource:prompts;coach.md
+      conversationStarters:
+        - Is this issue ready for the sprint?
+        - What should we refine before sprint planning?
+        - Write acceptance criteria for this issue
+        - Split this story into smaller slices
+      followUpPrompt: Suggest the single most valuable next refinement step, phrased as a short question.
+      actions:
+        - get-issue-readiness
+        - get-backlog-health
+        - update-issue-description
+        - create-subtasks
+  action:
+    - key: get-issue-readiness
+      name: Get issue readiness
+      function: rovoIssueReadiness
+      actionVerb: GET
+      description: Scores a Jira issue against the project's Definition of Ready and returns the score, blockers, every gap with how to fix it, and the current description. Use it before advising on or rewriting any issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123.
+    - key: get-backlog-health
+      name: Get backlog health
+      function: rovoBacklogHealth
+      actionVerb: GET
+      description: Scans a project's unresolved backlog in rank order and returns its health index, sprint-ready count and story points, the weakest readiness criteria and the issues to refine next.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PROJ.
+        limit:
+          title: Number of issues to return
+          type: integer
+          required: false
+          description: How many not-ready issues to list (default 10, max 25).
+    - key: update-issue-description
+      name: Update issue description
+      function: rovoUpdateDescription
+      actionVerb: UPDATE
+      description: Writes refinement content (acceptance criteria, reproduction steps or a restructured description) into a Jira issue's description and returns the new readiness score. Only call after the user has approved the exact text.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to update.
+        markdown:
+          title: Content
+          type: string
+          required: true
+          description: The content in markdown. Supports headings, bullet lists, checklists, bold and inline code.
+        mode:
+          title: Mode
+          type: string
+          required: false
+          description: "append (default) adds the content to the end of the description; replace overwrites the description."
+    - key: create-subtasks
+      name: Create sub-tasks
+      function: rovoCreateSubtasks
+      actionVerb: CREATE
+      description: Creates sub-tasks under a Jira issue to split it into smaller slices. Only call after the user has approved the list.
+      inputs:
+        issueKey:
+          title: Parent issue key
+          type: string
+          required: true
+          description: The issue to split.
+        subtasks:
+          title: Sub-task summaries
+          type: string
+          required: true
+          description: One sub-task summary per line (or separated by semicolons), at most 10.
+  llm:
+    - key: refinery-llm
+      model:
+        - claude
+  scheduledTrigger:
+    - key: refinery-daily-snapshot
+      function: dailySnapshot
+      interval: day
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovoIssueReadiness
+      handler: index.rovoIssueReadiness
+    - key: rovoBacklogHealth
+      handler: index.rovoBacklogHealth
+    - key: rovoUpdateDescription
+      handler: index.rovoUpdateDescription
+    - key: rovoCreateSubtasks
+      handler: index.rovoCreateSubtasks
+    - key: dailySnapshot
+      handler: index.dailySnapshot
+resources:
+  - key: main
+    path: static/app/build
+  - key: prompts
+    path: prompts
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app

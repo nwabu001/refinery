@@ -1,0 +1,23 @@
+{
+    "name":  "refinery",
+    "version":  "1.0.0",
+    "private":  true,
+    "scripts":  {
+                    "build":  "node build.mjs",
+                    "dev":  "node build.mjs --watch",
+                    "test":  "node --test test/"
+                },
+    "dependencies":  {
+                         "@forge/api":  "^8.5.1",
+                         "@forge/bridge":  "^7.4.0",
+                         "@forge/kvs":  "^2.1.3",
+                         "@forge/llm":  "^1.1.0",
+                         "@forge/resolver":  "^2.0.2",
+                         "preact":  "^10.29.8"
+                     },
+    "devDependencies":  {
+                            "esbuild":  "^0.28.2"
+                        },
+    "description":  "Refinery: AI backlog refinement for Jira (Atlassian Forge)",
+    "license":  "MIT"
+}
