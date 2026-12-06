@@ -53,7 +53,14 @@ src/
 static/app/            Custom UI source (src/) and build output (build/)
 ```
 
-## Install and run
+## Try it
+
+**[Install Refinery on your Jira Cloud site](https://developer.atlassian.com/console/install/43ecd543-c777-413d-b051-c0ea64c9decb?signature=AYABeDzkzCa7ZMtU4Ygi3dFt1OcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB5tAoKXR7lS1BaLU7NxWs4gAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEis4bfirsdO5u07yQIBEIA7FPMUbDA9qXdPtGJAfQjgIJSEHy%2BpYg2s4FWEvpSPpFeLc0K8yojX5zZWp6hatShJMaDgNTEhF08ic1gAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGe8Mm1vDb%2BI6RqKMF5ZjQnAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM8Z%2BU%2FBemQ6dxSTxLAgEQgDtQ7miCYY%2BB5W6aQfO%2BWhs5FUcL3tNwSPXYoNZCx2IulIZGKlIY78vDhQ3rLmWApMR0Sp6mJ2yhY1BOMwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEATKslLA5BihAmZeKanS8WcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxyg4UEYC3umQfQSmECARCAO1MMBT%2BDjSGv9V%2F2uFom8H%2BXhWmcBimQchiNIwWWqWkDvfIWbvnwYfFfLBqsPdQBZfGh2n46QWc8Bn8pAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJdfye%2F3yGw9y59fa1g1MG7%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ2lMJBp70pY1OEb39RzdobkmU%2B3q%2FpeiKiW09X%2FN339Si8Klspr8zFvfGBQxwomImmWGfkxAzqi2VOUijouIyF%2FJ8%3D&product=jira)** (free, Runs on Atlassian). Open any issue and pick *Refinery · Readiness* from the app actions, or go to **Project → Refinery** for the dashboard.
+
+- Interactive preview with sample data: `npm run build && node tools/serve.mjs`
+- [Privacy policy](PRIVACY.md) · [Terms of service](TERMS.md)
+
+## Install and run from source
 
 Requirements: Node.js 22.23+, 24.22+ or 26.12+, an Atlassian Cloud developer site ([get one free](http://go.atlassian.com/cloud-dev)) with Rovo enabled, and the Forge CLI.
 
