@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreIssue, summarizeBacklog, mergeConfig, findVagueTerms, detectAcceptance } from '../src/shared/score.js';
 import { adfToText, markdownToAdf, appendAdf } from '../src/shared/adf.js';
-import { parseJson, fallbackAssist } from '../src/shared/assist.js';
+import { parseJson, fallbackAssist, normalizeAssist } from '../src/shared/assist.js';
 
 const base = { key: 'T-1', type: 'Story', summary: 'Let customers export invoices as PDF', assignee: 'Ada', storyPoints: 3, labels: ['billing'], components: ['Invoices'], parent: 'T-0', links: 1, updated: new Date().toISOString() };
 const goodText = 'Finance teams need PDF invoices for their records and auditors every month.\n\n## Acceptance criteria\n- [ ] Given an invoice, when I click Export, then a PDF downloads within 3 seconds\n- [ ] Given a failed export, when it errors, then I see a retry option\n- [ ] Given a 200-line invoice, when exported, then all lines appear across pages with page numbers and the company logo';
@@ -72,4 +72,16 @@ test('AI output parsing tolerates code fences and fallbacks always produce conte
     const out = fallbackAssist(kind, { ...base, descriptionText: 'Make it fast etc' });
     assert.ok(Object.keys(out).length > 0, kind);
   }
+});
+
+test('split output in common model shapes is normalised', () => {
+  const want = ['Save a card at checkout', 'Pay with a saved card'];
+  const shapes = [
+    { subtasks: [{ summary: want[0], description: 'a' }, { summary: want[1] }] },
+    { slices: [{ title: want[0] }, { title: want[1] }] },
+    [want[0], want[1]],
+  ];
+  for (const s of shapes) assert.deepEqual(normalizeAssist('split', s).subtasks.map((x) => x.summary), want);
+  assert.deepEqual(normalizeAssist('split', parseJson('Here you go: [{"name":"A"},{"name":"B"}]')).subtasks.map((x) => x.summary), ['A', 'B']);
+  assert.equal(normalizeAssist('split', { foo: 1 }), null);
 });

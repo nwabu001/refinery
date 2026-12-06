@@ -1,5 +1,5 @@
 import { chat, list } from '@forge/llm';
-import { buildPrompt, parseJson, fallbackAssist } from '../shared/assist.js';
+import { buildPrompt, parseJson, normalizeAssist, fallbackAssist } from '../shared/assist.js';
 
 let modelCache = null;
 
@@ -37,11 +37,13 @@ export async function runAssist(kind, issue) {
   const started = Date.now();
   try {
     const model = await pickModel();
-    const response = await chat({ model, messages: buildPrompt(kind, issue), max_completion_tokens: 1400 });
-    const out = parseJson(textOf(response));
+    const response = await chat({ model, messages: buildPrompt(kind, issue), max_completion_tokens: 2500 });
+    const text = textOf(response);
+    const out = normalizeAssist(kind, parseJson(text));
     if (valid(kind, out)) {
       return { ...out, source: 'ai', model, ms: Date.now() - started };
     }
+    console.warn(`AI ${kind} output rejected (model ${model}, finish ${response?.choices?.[0]?.finish_reason}, ${text.length} chars): ${text.slice(0, 300)}`);
     return { ...fallbackAssist(kind, issue), source: 'template', note: 'The AI response could not be parsed, so a template was used.', ms: Date.now() - started };
   } catch (e) {
     console.warn('Forge LLM unavailable, using template', e?.message || e);

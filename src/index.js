@@ -84,8 +84,11 @@ resolver.define('applyAssist', async (req) => {
     message = 'Description restructured.';
   } else if (kind === 'split') {
     const chosen = (result.subtasks || []).filter((s) => s.selected !== false);
-    const keys = await createSubtasks(key, chosen.map((s) => ({ summary: s.summary, descriptionAdf: s.description ? markdownToAdf(s.description) : null })));
-    message = `Created ${keys.length} sub-task${keys.length === 1 ? '' : 's'}: ${keys.join(', ')}.`;
+    const { created, skipped } = await createSubtasks(key, chosen.map((s) => ({ summary: s.summary, descriptionAdf: s.description ? markdownToAdf(s.description) : null })));
+    const parts = [];
+    if (created.length) parts.push(`Created ${created.length} sub-task${created.length === 1 ? '' : 's'}: ${created.join(', ')}.`);
+    if (skipped.length) parts.push(`Skipped ${skipped.length} that already exist${skipped.length === 1 ? 's' : ''}.`);
+    message = parts.join(' ') || 'No sub-tasks to create.';
   } else if (kind === 'clarify') {
     const md = `**Refinement questions** (via Refinery)\n${(result.questions || []).map((q) => `- ${q}`).join('\n')}`;
     await addComment(key, markdownToAdf(md));
@@ -174,8 +177,8 @@ export async function rovoCreateSubtasks(payload) {
   const key = rovoIssueKey(payload);
   const items = String(payload?.subtasks || '').split(/\n|;/).map((s) => s.replace(/^\s*[-*\d.]+\s*/, '').trim()).filter(Boolean);
   if (items.length < 1) throw new Error('Provide sub-task summaries separated by new lines or semicolons.');
-  const keys = await createSubtasks(key, items.map((summary) => ({ summary })));
-  return { parent: key, created: keys };
+  const { created, skipped } = await createSubtasks(key, items.map((summary) => ({ summary })));
+  return { parent: key, created, skippedAsDuplicates: skipped };
 }
 
 // ---------------- Daily health snapshot ----------------

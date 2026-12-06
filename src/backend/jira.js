@@ -102,13 +102,28 @@ export async function addComment(key, adf) {
   return jira(route`/rest/api/3/issue/${key}/comment`, { method: 'POST', body: { body: adf } });
 }
 
+const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+// Creates sub-tasks under parentKey. Summaries that already exist as sub-tasks of the
+// parent (or repeat within the request) are skipped, so applying a split twice is safe.
 export async function createSubtasks(parentKey, subtasks) {
-  const parent = await jira(route`/rest/api/3/issue/${parentKey}?fields=project`);
+  const parent = await jira(route`/rest/api/3/issue/${parentKey}?fields=project,subtasks`);
   const projectId = parent.fields.project.id;
+  const seen = new Set((parent.fields.subtasks || []).map((s) => norm(s.fields?.summary)));
+  const fresh = [];
+  const skipped = [];
+  for (const s of subtasks) {
+    const n = norm(s.summary);
+    if (!n) continue;
+    if (seen.has(n)) { skipped.push(String(s.summary)); continue; }
+    seen.add(n);
+    fresh.push(s);
+  }
+  if (!fresh.length) return { created: [], skipped };
   const types = await jira(route`/rest/api/3/issuetype/project?projectId=${projectId}`).catch(() => null);
   const subtaskType = (types || []).find((t) => t.subtask);
   if (!subtaskType) throw new Error('This project has no sub-task issue type enabled.');
-  const issueUpdates = subtasks.slice(0, 10).map((s) => ({
+  const issueUpdates = fresh.slice(0, 10).map((s) => ({
     fields: {
       project: { id: projectId },
       parent: { key: parentKey },
@@ -118,7 +133,7 @@ export async function createSubtasks(parentKey, subtasks) {
     },
   }));
   const res = await jira(route`/rest/api/3/issue/bulk`, { method: 'POST', body: { issueUpdates } });
-  return (res.issues || []).map((i) => i.key);
+  return { created: (res.issues || []).map((i) => i.key), skipped };
 }
 
 export async function getProject(projectKey, { asApp = false } = {}) {

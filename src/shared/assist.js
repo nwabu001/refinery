@@ -22,7 +22,7 @@ export function buildPrompt(kind, issue) {
       ? `Write a reproduction section for this bug. Return {"markdown": string} where markdown has headings "## Steps to reproduce" (numbered list), "## Expected result", "## Actual result", "## Environment". Use placeholders like <browser/version> only where facts are unknown.`
       : `Write 3-6 acceptance criteria. Return {"markdown": string} where markdown starts with "## Acceptance criteria" followed by checklist bullets "- [ ] Given ..., when ..., then ...". Cover the happy path, one edge case and one failure case.`,
     rewrite: `Restructure the description so any engineer could pick it up. Return {"summary": string (<= 12 words, outcome-focused), "markdown": string} with headings "## Context", "## Goal", "## Scope", "## Out of scope", "## ${bug ? 'Steps to reproduce' : 'Acceptance criteria'}", "## Notes". Preserve every fact, link and name from the original.`,
-    split: `Split this into 2-6 vertical slices that each deliver user-visible value and can ship independently. Return {"subtasks": [{"summary": string, "description": string}]}. Summaries <= 10 words.`,
+    split: `Split this into 2-6 vertical slices that each deliver user-visible value and can ship independently. Return {"subtasks": [{"summary": string, "description": string}]}. Summaries <= 10 words, descriptions <= 25 words. Name each slice after the user-visible outcome, not a technical layer.`,
     clarify: `List the 3-6 most important open questions that block estimating or testing this ticket. Return {"questions": [string]}. Each question must be specific and answerable.`,
   };
   return [
@@ -37,7 +37,29 @@ export function parseJson(text) {
   try { return JSON.parse(s); } catch { /* fall through */ }
   const m = s.match(/\{[\s\S]*\}/);
   if (m) { try { return JSON.parse(m[0]); } catch { /* ignore */ } }
+  const arr = s.match(/\[[\s\S]*\]/);
+  if (arr) { try { return JSON.parse(arr[0]); } catch { /* ignore */ } }
   return null;
+}
+
+// Accepts the common shapes models return and maps them onto what the UI expects.
+export function normalizeAssist(kind, out) {
+  if (out == null) return null;
+  if (kind === 'split') {
+    const list = Array.isArray(out) ? out : out.subtasks || out.slices || out.items || out.tasks || out.stories;
+    if (!Array.isArray(list)) return null;
+    const subtasks = list
+      .map((s) => (typeof s === 'string' ? { summary: s } : { summary: s?.summary || s?.title || s?.name, description: s?.description || s?.details || '' }))
+      .filter((s) => s.summary && String(s.summary).trim())
+      .map((s) => ({ summary: String(s.summary).trim(), description: String(s.description || '').trim() }));
+    return { subtasks };
+  }
+  if (kind === 'clarify') {
+    const list = Array.isArray(out) ? out : out.questions;
+    return Array.isArray(list) ? { questions: list.map((q) => (typeof q === 'string' ? q : q?.question || q?.text)).filter(Boolean) } : null;
+  }
+  if (typeof out === 'string') return { markdown: out };
+  return out;
 }
 
 const clean = (s) => String(s || '').replace(/[.\s]+$/, '').trim();
