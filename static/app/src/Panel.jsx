@@ -44,7 +44,9 @@ export default function Panel({ context }) {
       setAssist({ kind, result });
     } catch (e) {
       setAssist(null);
-      setToast(`Could not run the assist: ${e.message || e}`);
+      const msg = `Could not run the assist: ${e.message || e}`;
+      flag('Refinery', msg, 'error');
+      setToast(msg);
     }
   };
 
@@ -59,8 +61,10 @@ export default function Panel({ context }) {
       flag('Refinery', res.message, 'success');
       setToast(res.message);
     } catch (e) {
-      setAssist((a) => ({ ...a, applying: false }));
-      setToast(`Could not apply: ${e.message || e}`);
+      const msg = `Could not apply: ${e.message || e}`;
+      setAssist((a) => ({ ...a, applying: false, error: msg }));
+      flag('Refinery', msg, 'error');
+      setToast(msg);
     }
   };
 
@@ -169,6 +173,7 @@ function AssistDrawer({ assist, setAssist, onApply, bug }) {
             {[92, 78, 85, 60].map((w, i) => <div key={i} class="skeleton" style={{ height: 12, width: `${w}%`, marginBottom: 10 }} />)}
           </div>
         )}
+        {assist.error && <div class="callout danger" style={{ marginTop: 0, marginBottom: 10 }}>{assist.error}</div>}
         {result && result.note && <div class="callout info" style={{ marginTop: 0, marginBottom: 10 }}>{result.note}</div>}
         {result && (kind === 'acceptance' || kind === 'rewrite') && (
           editing

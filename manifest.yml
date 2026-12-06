@@ -6,7 +6,6 @@ modules:
         function: resolver
       title: Refinery · Readiness
       icon: resource:main;logo.svg
-      viewportSize: medium
   jira:projectPage:
     - key: refinery-dashboard
       resource: main
@@ -18,7 +17,8 @@ modules:
   rovo:agent:
     - key: refinery-coach
       name: Refinery Coach
-      description: Backlog refinement coach. Scores tickets against your Definition of Ready, finds what blocks sprint planning and fixes it with you.
+      description: Backlog refinement coach. Scores tickets against your Definition of
+        Ready, finds what blocks sprint planning and fixes it with you.
       icon: resource:main;logo.svg
       prompt: resource:prompts;coach.md
       conversationStarters:
@@ -26,7 +26,8 @@ modules:
         - What should we refine before sprint planning?
         - Write acceptance criteria for this issue
         - Split this story into smaller slices
-      followUpPrompt: Suggest the single most valuable next refinement step, phrased as a short question.
+      followUpPrompt: Suggest the single most valuable next refinement step, phrased
+        as a short question.
       actions:
         - get-issue-readiness
         - get-backlog-health
@@ -37,7 +38,9 @@ modules:
       name: Get issue readiness
       function: rovoIssueReadiness
       actionVerb: GET
-      description: Scores a Jira issue against the project's Definition of Ready and returns the score, blockers, every gap with how to fix it, and the current description. Use it before advising on or rewriting any issue.
+      description: Scores a Jira issue against the project's Definition of Ready and
+        returns the score, blockers, every gap with how to fix it, and the
+        current description. Use it before advising on or rewriting any issue.
       inputs:
         issueKey:
           title: Issue key
@@ -48,7 +51,9 @@ modules:
       name: Get backlog health
       function: rovoBacklogHealth
       actionVerb: GET
-      description: Scans a project's unresolved backlog in rank order and returns its health index, sprint-ready count and story points, the weakest readiness criteria and the issues to refine next.
+      description: Scans a project's unresolved backlog in rank order and returns its
+        health index, sprint-ready count and story points, the weakest readiness
+        criteria and the issues to refine next.
       inputs:
         projectKey:
           title: Project key
@@ -64,7 +69,10 @@ modules:
       name: Update issue description
       function: rovoUpdateDescription
       actionVerb: UPDATE
-      description: Writes refinement content (acceptance criteria, reproduction steps or a restructured description) into a Jira issue's description and returns the new readiness score. Only call after the user has approved the exact text.
+      description: Writes refinement content (acceptance criteria, reproduction steps
+        or a restructured description) into a Jira issue's description and
+        returns the new readiness score. Only call after the user has approved
+        the exact text.
       inputs:
         issueKey:
           title: Issue key
@@ -75,17 +83,20 @@ modules:
           title: Content
           type: string
           required: true
-          description: The content in markdown. Supports headings, bullet lists, checklists, bold and inline code.
+          description: The content in markdown. Supports headings, bullet lists,
+            checklists, bold and inline code.
         mode:
           title: Mode
           type: string
           required: false
-          description: "append (default) adds the content to the end of the description; replace overwrites the description."
+          description: "append (default) adds the content to the end of the description;
+            replace overwrites the description."
     - key: create-subtasks
       name: Create sub-tasks
       function: rovoCreateSubtasks
       actionVerb: CREATE
-      description: Creates sub-tasks under a Jira issue to split it into smaller slices. Only call after the user has approved the list.
+      description: Creates sub-tasks under a Jira issue to split it into smaller
+        slices. Only call after the user has approved the list.
       inputs:
         issueKey:
           title: Parent issue key
@@ -96,7 +107,8 @@ modules:
           title: Sub-task summaries
           type: string
           required: true
-          description: One sub-task summary per line (or separated by semicolons), at most 10.
+          description: One sub-task summary per line (or separated by semicolons), at most
+            10.
   llm:
     - key: refinery-llm
       model:
@@ -124,7 +136,7 @@ resources:
   - key: prompts
     path: prompts
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/43ecd543-c777-413d-b051-c0ea64c9decb
   runtime:
     name: nodejs24.x
 permissions:
