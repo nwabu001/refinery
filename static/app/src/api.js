@@ -39,13 +39,25 @@ export async function askCoach(prompt) {
     window.dispatchEvent(new CustomEvent('rf:toast', { detail: 'In Jira, this opens Rovo Chat with Refinery Coach.' }));
     return false;
   }
-  try {
-    await (await B()).rovo.open({ type: 'forge', agentKey: 'refinery-coach', agentName: 'Refinery Coach', prompt });
-    return true;
-  } catch {
-    window.dispatchEvent(new CustomEvent('rf:toast', { detail: 'Rovo is not enabled on this site yet.' }));
+  const b = await B();
+  // rovo.open resolves quietly on sites without Rovo, so check first and say why nothing opened.
+  const enabled = await Promise.resolve().then(() => b.rovo?.isEnabled?.()).catch(() => null);
+  if (enabled === false) {
+    coachUnavailable(b, 'Rovo is not enabled on this site yet. An admin can turn it on in Atlassian Administration, then Refinery Coach appears in Rovo Chat.');
     return false;
   }
+  try {
+    await b.rovo.open({ type: 'forge', agentKey: 'refinery-coach', agentName: 'Refinery Coach', prompt });
+    return true;
+  } catch {
+    coachUnavailable(b, 'Rovo Chat could not be opened here. Check that Rovo is enabled for this site.');
+    return false;
+  }
+}
+
+function coachUnavailable(b, description) {
+  window.dispatchEvent(new CustomEvent('rf:toast', { detail: 'Rovo is not available on this site.' }));
+  try { b.showFlag({ id: `rovo-${Date.now()}`, title: 'Refinery Coach needs Rovo', description, type: 'info', isAutoDismiss: true }); } catch { /* ignore */ }
 }
 
 export async function flag(title, description, type = 'success') {
