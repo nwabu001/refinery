@@ -5,6 +5,20 @@
 
 ---
 
+## For judges: try it in 3 minutes
+
+Tested end to end on a brand-new Jira Cloud site (Dec 8, 2026).
+
+1. **Install** from the installation link on any Jira Cloud site. Nothing to configure: no API keys, no external services.
+2. **Open any space**, then the **Refinery** tab in the space navigation.
+3. **Few issues?** Click **Load sample backlog** at the top of the Overview. It adds 22 realistic issues, from sprint-ready to vague, all labelled `refinery-sample`. You can remove them in one click on the Definition of Ready tab.
+4. **Overview:** health index, ready story points, where readiness is lost and a ranked *Refine next* list. The **Backlog** tab scores every issue.
+5. **Issue panel:** open *Improve search*, click the **Apps** icon under the issue title and choose **Refinery · Readiness**. Then click **Draft acceptance criteria**. Forge LLM drafts Given/When/Then criteria in about 10 seconds, and nothing is written until you click **Append to description**. The score then jumps.
+6. **Split:** on the 21-point *Referral program* story, click **Suggest a split**, then **Create sub-tasks** to create real sub-tasks. Running it twice skips duplicates.
+7. **Definition of Ready tab:** change the threshold, weights or required checks. *Live impact* shows the effect before you save.
+
+Refinery Coach (the Rovo agent) appears in Rovo Chat on sites where Rovo is enabled.
+
 ## The problem
 
 Sprint planning stalls on unclear tickets. Teams spend hours in refinement meetings asking the same questions: *What does "done" mean? How do we test this? Is it too big? Who owns it?* Tickets with no acceptance criteria, vague wording ("make it fast", "etc") and hidden dependencies slip into sprints, then turn into rework, carry-over and missed commitments.

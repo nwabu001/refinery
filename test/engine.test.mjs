@@ -85,3 +85,11 @@ test('split output in common model shapes is normalised', () => {
   assert.deepEqual(normalizeAssist('split', parseJson('Here you go: [{"name":"A"},{"name":"B"}]')).subtasks.map((x) => x.summary), ['A', 'B']);
   assert.equal(normalizeAssist('split', { foo: 1 }), null);
 });
+
+test('a Task labelled "bug" is scored like a bug (repro steps, no acceptance criteria needed)', () => {
+  const repro = '## Steps to reproduce\n1. Add 2 items to cart\n2. Remove one\n3. Go back home\n\n## Expected result\nBadge shows 1.\n\n## Actual result\nBadge still shows 2 until restart.\n\n## Environment\niOS 18, app 4.12.0';
+  const asBug = scoreIssue({ ...base, type: 'Task', labels: ['bug'], descriptionText: repro });
+  const asTask = scoreIssue({ ...base, type: 'Task', labels: ['cart'], descriptionText: repro });
+  assert.ok(asBug.checks.some((c) => c.id === 'repro' && c.status === 'pass'), 'repro check applies');
+  assert.ok(asBug.score > asTask.score, `bug ${asBug.score} vs task ${asTask.score}`);
+});

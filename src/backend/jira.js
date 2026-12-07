@@ -136,6 +136,89 @@ export async function createSubtasks(parentKey, subtasks) {
   return { created: (res.issues || []).map((i) => i.key), skipped };
 }
 
+// ---------------- Sample backlog ----------------
+// Creates the sample issues in a project so a new user (or a judge on a fresh site) sees
+// real scores, gaps and AI fixes straight away. Every issue carries SAMPLE_LABEL so the
+// whole set can be found and removed again.
+const sampleJql = (projectKey, label) => `project = "${projectKey.replace(/"/g, '')}" AND labels = "${label}"`;
+
+export async function countLabelled(projectKey, label) {
+  const page = await jira(route`/rest/api/3/search/jql`, { method: 'POST', body: { jql: sampleJql(projectKey, label), fields: ['summary'], maxResults: 100 } });
+  return (page.issues || []).map((i) => i.key);
+}
+
+async function creatableTypes(projectKey) {
+  const data = await jira(route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes?maxResults=50`);
+  return (data.issueTypes || data.values || []).filter((t) => !t.subtask);
+}
+
+function pickType(types, wanted) {
+  const by = (n) => types.find((t) => String(t.name).toLowerCase() === n);
+  return by(wanted.toLowerCase()) || by('task') || by('story') || types.find((t) => !/epic/i.test(t.name)) || null;
+}
+
+const inBatches = async (items, size, fn) => {
+  const out = [];
+  for (let i = 0; i < items.length; i += size) out.push(...(await Promise.all(items.slice(i, i + size).map(fn))));
+  return out;
+};
+
+export async function createSampleIssues(projectKey, rows, { label, toAdf }) {
+  const existing = await countLabelled(projectKey, label);
+  if (existing.length) {
+    const err = new Error(`The sample backlog is already loaded (${existing.length} issues labelled "${label}").`);
+    err.code = 'exists';
+    throw err;
+  }
+  const [project, types, me, sp] = await Promise.all([
+    jira(route`/rest/api/3/project/${projectKey}`),
+    creatableTypes(projectKey),
+    jira(route`/rest/api/3/myself`).catch(() => null),
+    estimationFields(false),
+  ]);
+  if (!types.length) throw new Error('You cannot create issues in this project.');
+  const issueUpdates = rows.map((r) => {
+    const t = pickType(types, r.type);
+    // Task-only projects (the default for new team-managed spaces) get a "bug" label instead of the Bug type.
+    const asBugLabel = /bug/i.test(r.type) && !/bug/i.test(t.name) ? ['bug'] : [];
+    return {
+      fields: {
+        project: { id: project.id },
+        issuetype: { id: t.id },
+        summary: String(r.summary).slice(0, 250),
+        labels: [...new Set([...(r.labels || []), ...asBugLabel, label])],
+        ...(r.description ? { description: toAdf(r.description) } : {}),
+      },
+    };
+  });
+  const res = await jira(route`/rest/api/3/issue/bulk`, { method: 'POST', body: { issueUpdates } });
+  const created = (res.issues || []).map((i) => i.key);
+  const failed = (res.errors || []).length;
+  // Created issues come back in request order, minus the failed elements.
+  const failedIdx = new Set((res.errors || []).map((e) => e.failedElementNumber));
+  const okRows = rows.filter((_, i) => !failedIdx.has(i));
+
+  // Owners and estimates are set afterwards and best-effort: these fields are not on every create screen.
+  await inBatches(created.map((key, i) => ({ key, row: okRows[i] })), 6, async ({ key, row }) => {
+    if (row?.owner && me?.accountId) {
+      await jira(route`/rest/api/3/issue/${key}/assignee`, { method: 'PUT', body: { accountId: me.accountId } }).catch(() => {});
+    }
+    if (typeof row?.storyPoints === 'number') {
+      for (const id of sp) {
+        const ok = await jira(route`/rest/api/3/issue/${key}`, { method: 'PUT', body: { fields: { [id]: row.storyPoints } } }).then(() => true, () => false);
+        if (ok) break;
+      }
+    }
+  });
+  return { created, failed };
+}
+
+export async function deleteLabelled(projectKey, label) {
+  const keys = await countLabelled(projectKey, label);
+  const results = await inBatches(keys, 5, (key) => jira(route`/rest/api/3/issue/${key}?deleteSubtasks=true`, { method: 'DELETE' }).then(() => true, () => false));
+  return { deleted: results.filter(Boolean).length, failed: results.filter((x) => !x).length };
+}
+
 export async function getProject(projectKey, { asApp = false } = {}) {
   const p = await jira(route`/rest/api/3/project/${projectKey}`, { asApp });
   return { key: p.key, id: p.id, name: p.name, avatar: p.avatarUrls?.['48x48'] || null };

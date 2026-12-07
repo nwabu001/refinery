@@ -80,7 +80,8 @@ export function detectRepro(text) {
   return { steps, expected, actual, env, count: [steps, expected, actual].filter(Boolean).length };
 }
 
-const isBug = (i) => /bug|defect|incident|problem/i.test(i.type || '');
+// A bug by type, or by a bug/defect label (common in Task-only team-managed projects).
+const isBug = (i) => /bug|defect|incident|problem/i.test(i.type || '') || (i.labels || []).some((l) => /^(bug|defect)$/i.test(l));
 const isEpic = (i) => /epic/i.test(i.type || '');
 
 export function scoreIssue(issue, rawConfig, now = Date.now()) {

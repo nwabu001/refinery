@@ -313,3 +313,6 @@ input[type="range"] { width: 100%; accent-color: var(--rf-accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.sample-hint { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; border-left: 3px solid var(--rf-accent); }
+.sample-hint > div:last-child { margin-top: 0 !important; }

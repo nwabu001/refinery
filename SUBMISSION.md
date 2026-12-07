@@ -67,3 +67,4 @@ Publish to the Atlassian Marketplace, add Confluence Definition of Ready import,
 - Privacy policy: https://github.com/nwabu001/refinery/blob/main/PRIVACY.md
 - Terms of service: https://github.com/nwabu001/refinery/blob/main/TERMS.md
 - Interactive preview URL (sample data)
+- Testing instructions for judges: see "For judges" at the top of README.md (fresh-site tested Dec 8, 2026; includes Load sample backlog)

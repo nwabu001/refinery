@@ -57,12 +57,20 @@ export default function Dashboard({ context }) {
           <div class="card empty">
             <img src={logoUrl} alt="" />
             <h3>No open work to refine</h3>
-            <p>Refinery scores unresolved issues in this project. Create a few issues and rescan.</p>
+            <p>Refinery scores unresolved issues in this project. Create a few issues and rescan, or load a sample backlog to see it at work.</p>
+            <SampleBacklog data={data} projectKey={projectKey} onDone={(msg) => { setToast(msg); load(); }} compact />
+          </div>
+        )}
+        {data && data.isAdmin && data.summary.count > 0 && data.summary.count < 10 && !data.sampleCount && tab === 'overview' && (
+          <div class="card sample-hint">
+            <div class="grow"><b>Only {data.summary.count} open issue{data.summary.count === 1 ? '' : 's'} here.</b> <span class="subtle">Load a sample backlog to see Refinery on a realistic one: scores, gaps and one-click AI fixes. Removable in one click.</span></div>
+            <SampleBacklog data={data} projectKey={projectKey} onDone={(msg) => { setToast(msg); load(); }} compact />
           </div>
         )}
         {data && data.summary.count > 0 && tab === 'overview' && <Overview data={data} projectKey={projectKey} />}
         {data && data.summary.count > 0 && tab === 'backlog' && <Backlog data={data} />}
         {data && tab === 'dor' && <DorSettings data={data} projectKey={projectKey} onSaved={(cfg) => { setToast('Definition of Ready saved. Rescanning…'); load(); }} />}
+        {data && tab === 'dor' && data.isAdmin && <div class="card" style={{ marginTop: 16 }}><SampleBacklog data={data} projectKey={projectKey} onDone={(msg) => { setToast(msg); load(); }} /></div>}
       </main>
       <Toast msg={toast} />
     </div>
@@ -353,6 +361,48 @@ function DorSettings({ data, projectKey, onSaved }) {
           <button class="btn primary" disabled={!dirty || saving || disabled} onClick={save}>{saving ? <span class="spinner" /> : null} Save changes</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Loads (or removes) 22 realistic sample issues, so a new project shows real scores and AI fixes at once.
+function SampleBacklog({ data, projectKey, onDone, compact = false }) {
+  const [busy, setBusy] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [err, setErr] = useState(null);
+  const has = (data.sampleCount || 0) > 0;
+  const run = async () => {
+    if (!armed) { setArmed(true); return; }
+    setBusy(true); setErr(null);
+    try {
+      if (has) {
+        const r = await call('removeSampleBacklog', { projectKey });
+        onDone(`Removed ${r.deleted} sample issue${r.deleted === 1 ? '' : 's'}.${r.failed ? ` ${r.failed} could not be deleted.` : ''}`);
+      } else {
+        const r = await call('loadSampleBacklog', { projectKey });
+        onDone(`Created ${r.created} sample issues. Scoring them now…${r.failed ? ` ${r.failed} could not be created.` : ''}`);
+      }
+    } catch (e) {
+      setErr(e.message || String(e));
+    } finally {
+      setBusy(false); setArmed(false);
+    }
+  };
+  if (!data.isAdmin) return compact ? <p class="muted" style={{ fontSize: 12 }}>A project admin can load a sample backlog here.</p> : null;
+  return (
+    <div style={compact ? { marginTop: 8 } : {}}>
+      {!compact && <h3>Sample backlog</h3>}
+      {!compact && <p class="card-sub">{has
+        ? `${data.sampleCount} sample issues (label "refinery-sample") are in this project. Remove them when you are done exploring.`
+        : 'Add 22 realistic issues, from sprint-ready to vague, labelled "refinery-sample" so you can remove them in one click.'}</p>}
+      <div class="row" style={{ gap: 8, justifyContent: compact ? 'center' : 'flex-start' }}>
+        <button class={`btn ${has ? 'subtle' : 'primary'}`} disabled={busy} onClick={run}>
+          {busy ? <span class="spinner" /> : null}
+          {armed ? (has ? 'Confirm: delete sample issues' : 'Confirm: create 22 issues') : (has ? 'Remove sample issues' : 'Load sample backlog')}
+        </button>
+        {armed && !busy && <button class="btn subtle" onClick={() => setArmed(false)}>Cancel</button>}
+      </div>
+      {err && <div class="callout danger">{err}</div>}
     </div>
   );
 }

@@ -2,7 +2,8 @@ import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { scoreIssue, summarizeBacklog } from './shared/score.js';
 import { markdownToAdf, appendAdf } from './shared/adf.js';
-import { getIssue, getBacklog, updateIssue, addComment, createSubtasks, getProject } from './backend/jira.js';
+import { getIssue, getBacklog, updateIssue, addComment, createSubtasks, getProject, createSampleIssues, deleteLabelled, countLabelled } from './backend/jira.js';
+import { SAMPLE_ROWS, SAMPLE_LABEL } from './shared/sample.js';
 import { getConfig, saveConfig, getHistory, recordSnapshot, knownProjects } from './backend/store.js';
 import { runAssist } from './backend/ai.js';
 
@@ -111,8 +112,24 @@ resolver.define('getBacklogReport', async (req) => {
     summary: { ...data.summary, fixNext: data.summary.fixNext.map((r) => light(byKey[r.key], r)) },
     issues: data.results.map((r) => light(byKey[r.key], r)),
     history,
+    sampleCount: await countLabelled(projectKey, SAMPLE_LABEL).then((k) => k.length, () => 0),
     scannedAt: new Date().toISOString(),
   };
+});
+
+// Sample backlog for new users and judges: 22 realistic issues, from sprint-ready to vague.
+resolver.define('loadSampleBacklog', async (req) => {
+  const projectKey = projectKeyFrom(req);
+  if (!(await canAdminister(projectKey))) throw new Error('Only project administrators can load the sample backlog.');
+  const rows = SAMPLE_ROWS.map(([, type, summary, who, storyPoints, labels, , , , , description]) => ({ type, summary, owner: who !== null, storyPoints, labels, description }));
+  const { created, failed } = await createSampleIssues(projectKey, rows, { label: SAMPLE_LABEL, toAdf: markdownToAdf });
+  return { created: created.length, failed };
+});
+
+resolver.define('removeSampleBacklog', async (req) => {
+  const projectKey = projectKeyFrom(req);
+  if (!(await canAdminister(projectKey))) throw new Error('Only project administrators can remove the sample backlog.');
+  return deleteLabelled(projectKey, SAMPLE_LABEL);
 });
 
 resolver.define('saveConfig', async (req) => {
