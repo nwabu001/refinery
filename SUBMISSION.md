@@ -7,7 +7,7 @@ Copy these into the Devpost form. Check the official rules page for the final re
 ## Category
 
 Primary: **Apps for Software Teams**.
-Bonus awards to tick if offered: **Best Rovo agent** (Refinery Coach), **Runs on Atlassian / Forge LLM** if listed, **Marketplace-published app** (only if you publish before the deadline).
+Bonus awards to tick if offered: **Best Agents / Rovo** (Refinery Coach; eligibility is having the `rovo:agent` module, which the app has. The Coach is untested end to end because Rovo is not active on the demo site), **Runs on Atlassian / Forge LLM** if listed, **Marketplace-published app** (only if you publish before the deadline).
 
 ## Tagline (one line)
 
@@ -53,9 +53,9 @@ Publish to the Atlassian Marketplace, add Confluence Definition of Ready import,
 2. **0:15–0:45 Issue panel.** Open a vague story. Show the score, the explained gaps and the required-check blocker.
 3. **0:45–1:15 AI fix.** Click *Draft acceptance criteria*, edit one line, apply, and show the score jump to Sprint-ready.
 4. **1:15–1:35 Split.** On a 21-point story, *Suggest a split*, untick one slice, create sub-tasks.
-5. **1:35–2:10 Dashboard.** Health index, ready story points, trend, Refine next. Click through to an issue.
-6. **2:10–2:30 Definition of Ready.** Toggle a required check and show the live impact preview.
-7. **2:30–2:55 Rovo.** In Rovo Chat ask Refinery Coach "What should we refine in PROJ before sprint planning?", then approve an acceptance-criteria write.
+5. **1:35–2:15 Dashboard.** Health index, ready story points, trend, Refine next. Click through to an issue.
+6. **2:15–2:45 Definition of Ready.** Toggle a required check and show the live impact preview.
+7. **2:45–2:55 Refinery Coach.** Briefly mention the Rovo agent and its four actions (issue readiness, backlog health, update description, create sub-tasks). Rovo is not active on the demo site (it needs an org admin on a verified company domain), so no live chat footage.
 8. **2:55–3:00** Logo and tagline: "Refinery. Every ticket, sprint-ready."
 
 ## Links to provide
