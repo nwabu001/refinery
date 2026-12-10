@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Refinery architecture</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{width:1920px;height:1080px;background:#F7F8F9;font-family:"Segoe UI",system-ui,sans-serif;color:#172B4D;position:relative;overflow:hidden}
+  h1{position:absolute;left:80px;top:56px;font-size:46px;font-weight:700}
+  .sub{position:absolute;left:80px;top:118px;font-size:24px;color:#44546F}
+  .zone{position:absolute;border:2px dashed #8590A2;border-radius:18px;padding:18px 22px}
+  .zone>.label{position:absolute;top:-16px;left:22px;background:#F7F8F9;padding:0 10px;font-size:19px;font-weight:700;color:#44546F;letter-spacing:.06em;text-transform:uppercase}
+  .box{position:absolute;background:#fff;border:2px solid #DCDFE4;border-radius:14px;padding:16px 20px;box-shadow:0 2px 6px rgba(9,30,66,.08)}
+  .box h3{font-size:24px;margin-bottom:6px}
+  .box p{font-size:18px;color:#44546F;line-height:1.38}
+  .blue{border-color:#0C66E4}.blue h3{color:#0C66E4}
+  .purple{border-color:#6E5DC6}.purple h3{color:#5E4DB2}
+  .green{border-color:#22A06B}.green h3{color:#1F845A}
+  .orange{border-color:#E56910}.orange h3{color:#C25100}
+  .core{background:#E9F2FF;border-color:#0C66E4}
+  svg{position:absolute;left:0;top:0}
+  .tag{position:absolute;font-size:17px;color:#44546F;background:#F7F8F9;padding:0 6px}
+  .foot{position:absolute;left:80px;bottom:44px;font-size:21px;color:#44546F}
+  .foot b{color:#1F845A}
+</style></head><body>
+<h1>Refinery architecture</h1>
+<div class="sub">One Forge app, no external services: every score, AI call and byte of data stays on Atlassian.</div>
+
+<!-- Users -->
+<div class="zone" style="left:80px;top:200px;width:430px;height:760px"><div class="label">Where people use it</div></div>
+<div class="box blue" style="left:110px;top:240px;width:370px;height:200px"><h3>Issue panel</h3><p>jira:issuePanel · Custom UI (Preact)<br>Live readiness score, gaps, one-click AI fixes: criteria, rewrite, split</p></div>
+<div class="box blue" style="left:110px;top:470px;width:370px;height:200px"><h3>Project dashboard</h3><p>jira:projectPage · Custom UI (Preact)<br>Backlog health, refine-next list, trend, Definition of Ready editor, sample backlog</p></div>
+<div class="box purple" style="left:110px;top:700px;width:370px;height:230px"><h3>Refinery Coach</h3><p>rovo:agent in Rovo Chat<br>4 actions: issue readiness, backlog health, update description, create sub-tasks (with approval)</p></div>
+
+<!-- Forge runtime -->
+<div class="zone" style="left:640px;top:200px;width:700px;height:760px"><div class="label">Forge functions (Runs on Atlassian)</div></div>
+<div class="box" style="left:680px;top:240px;width:620px;height:150px"><h3>index.js · resolvers &amp; Rovo action handlers</h3><p>Permission checks (asUser, admin-only DoR edits), one entry point for UI and agent</p></div>
+<div class="box core" style="left:680px;top:420px;width:620px;height:170px"><h3 style="color:#0C66E4">shared/score.js · readiness engine</h3><p>Pure JavaScript, shared by backend, Rovo actions and UI.<br>Same score everywhere; settings preview updates instantly.</p></div>
+<div class="box" style="left:680px;top:620px;width:295px;height:150px"><h3>assist.js · ai.js</h3><p>Prompts, output validation, deterministic fallbacks</p></div>
+<div class="box" style="left:1005px;top:620px;width:295px;height:150px"><h3>jira.js · store.js</h3><p>Jira REST calls, Forge KVS reads/writes</p></div>
+<div class="box" style="left:680px;top:800px;width:620px;height:130px"><h3>Scheduled trigger</h3><p>Daily backlog-health snapshot (score.js + store.js) → 90-day trend</p></div>
+
+<!-- Atlassian platform -->
+<div class="zone" style="left:1470px;top:200px;width:370px;height:760px"><div class="label">Atlassian platform</div></div>
+<div class="box green" style="left:1500px;top:240px;width:310px;height:200px"><h3>Jira Cloud REST</h3><p>search/jql, issues, bulk create, sub-tasks, story-point field discovery</p></div>
+<div class="box orange" style="left:1500px;top:700px;width:310px;height:230px"><h3>Forge LLM</h3><p>Claude via the llm module; model picked at runtime</p></div>
+<div class="box green" style="left:1500px;top:470px;width:310px;height:200px"><h3>Forge KVS</h3><p>Per-project Definition of Ready and daily health history</p></div>
+
+<svg width="1920" height="1080">
+  <defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#626F86"/></marker></defs>
+  <g stroke="#626F86" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M482,340 L676,315"/>
+    <path d="M482,570 L676,330"/>
+    <path d="M482,815 L676,345"/>
+    <path d="M990,392 L990,416"/>
+    <path d="M830,592 L830,616"/>
+    <path d="M1150,592 L1150,616"/>
+    <path d="M828,772 V786 H1420 V815 H1496"/>
+    <path d="M1302,645 C1400,645 1400,340 1496,340"/>
+    <path d="M1302,700 C1400,700 1400,570 1496,570"/>
+  </g>
+</svg>
+<div class="tag" style="left:530px;top:280px">invoke()</div>
+<div class="tag" style="left:530px;top:640px">Rovo actions</div>
+
+<div class="foot">Custom UI (Preact + Atlassian design tokens, light/dark) · Scopes: read/write:jira-work, read:jira-user, storage:app · <b>No egress: Runs on Atlassian eligible</b></div>
+</body></html>

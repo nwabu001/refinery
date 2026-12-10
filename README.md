@@ -47,6 +47,8 @@ Refinery turns your Definition of Ready into a live, explainable score on every 
 
 ## Architecture
 
+![Refinery architecture](docs/architecture.png)
+
 ```
 manifest.yml
 ├── jira:issuePanel   refinery-panel      → Custom UI (Preact) · readiness + AI assists
