@@ -9,4 +9,4 @@ _Last updated: December 6, 2026_
 5. **No warranty.** The app is provided "as is", without warranty of any kind. To the extent permitted by law, the authors are not liable for any damages arising from its use.
 6. **Availability.** The app may change or be withdrawn at any time. Uninstalling it removes its stored data.
 7. **Atlassian.** Your use of Jira, Forge and Rovo remains subject to Atlassian's own terms.
-8. **Contact.** https://github.com/nwabu001/refinery/issues
+8. **Contact.** https://codeberg.org/nwabu001/refinery/issues
