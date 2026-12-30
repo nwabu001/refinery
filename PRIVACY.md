@@ -32,4 +32,4 @@ Uninstalling Refinery from your site deletes its Forge storage.
 
 ## Contact
 
-Questions or requests: open an issue at https://codeberg.org/nwabu001/refinery/issues
+Questions or requests: open an issue at https://github.com/nwabu001/refinery/issues
